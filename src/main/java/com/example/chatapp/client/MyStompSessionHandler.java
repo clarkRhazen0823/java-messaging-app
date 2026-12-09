@@ -1,7 +1,6 @@
-package com.example.websocket.client;
+package com.example.chatapp.client;
 
-import org.jspecify.annotations.Nullable;
-import org.springframework.messaging.Message;
+import com.example.chatapp.Message;
 import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
@@ -10,8 +9,17 @@ import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
 import java.lang.reflect.Type;
 
 public class MyStompSessionHandler extends StompSessionHandlerAdapter {
+    private String username;
+
+    public MyStompSessionHandler (String username) {
+        this.username = username;
+    }
+
     @Override
     public void afterConnected(StompSession session, StompHeaders connectedHeaders){
+        System.out.println("Client Connected");
+        session.send("/app/connect", username);
+
         session.subscribe("/topic/messages", new StompFrameHandler() {
             @Override
             public Type getPayloadType(StompHeaders headers) {
@@ -32,6 +40,7 @@ public class MyStompSessionHandler extends StompSessionHandlerAdapter {
                 }
             }
         });
+        System.out.println("Client Subscribed to /topic/messages");
     }
 
     @Override

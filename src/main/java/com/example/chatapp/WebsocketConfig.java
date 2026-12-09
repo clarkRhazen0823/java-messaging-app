@@ -1,4 +1,4 @@
-package com.example.websocket;
+package com.example.chatapp;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;

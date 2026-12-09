@@ -1,4 +1,4 @@
-package com.example.websocket;
+package com.example.chatapp;
 
 public class Message {
     private String user;
