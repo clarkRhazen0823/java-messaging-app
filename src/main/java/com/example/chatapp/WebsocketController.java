@@ -28,13 +28,19 @@ public class WebsocketController {
     public void connectUser(String username){
         sessionManager.addUsername(username);
         sessionManager.broadcastActiveUsernames();
-        System.out.println(username + " entered the chat");
+        System.out.println(username + " Connected");
     }
 
     @MessageMapping("/disconnect")
     public void disconnectUser(String username) {
         sessionManager.removeUsername(username);
         sessionManager.broadcastActiveUsernames();
-        System.out.println(username + " left the chat");
+        System.out.println(username + " Disconnected");
+    }
+
+    @MessageMapping("/request-users")
+    public void requestUsers(){
+        sessionManager.broadcastActiveUsernames();
+        System.out.println("Requesting Users");
     }
 }
