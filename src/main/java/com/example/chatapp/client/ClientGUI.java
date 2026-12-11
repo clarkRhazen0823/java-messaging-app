@@ -3,20 +3,17 @@ package com.example.chatapp.client;
 import com.example.chatapp.Message;
 
 import javax.swing.*;
-import javax.swing.border.CompoundBorder;
-import javax.swing.border.MatteBorder;
+import javax.swing.border.*;
 import java.awt.*;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.event.*;
 import java.util.ArrayList;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
+import java.util.concurrent.*;
 
 public class ClientGUI extends JFrame implements MessageListener {
-    private JPanel connectedUsersPanel, messagePanel;
+    private JPanel connectedUsersPanel, messagePanel, inputPanel;
     private MyStompClient myStompClient;
     private String username;
-    private JScrollPane messagePanelScrollPane;
+    private JScrollPane messagePanelScrollPane, inputScrollPane;
     private JTextArea inputField;
 
     public ClientGUI(String username) throws ExecutionException, InterruptedException {
@@ -94,23 +91,26 @@ public class ClientGUI extends JFrame implements MessageListener {
         messagePanelScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         messagePanelScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         messagePanelScrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        messagePanelScrollPane.getViewport().addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                updateResponsiveLayout();
+            }
+        });
         chatPanel.add(messagePanelScrollPane, BorderLayout.CENTER);
 
-        JPanel inputPanel = new JPanel(new BorderLayout());
-        inputPanel.setBorder(new CompoundBorder(
-                new MatteBorder(1, 0, 0, 0, Utilities.BORDER_COLOR),
-                Utilities.addPadding(12, 16, 12, 16)
-        ));
-        inputPanel.setBackground(Utilities.BG_SIDEPANEL_COLOR);
+        inputPanel = new JPanel(new BorderLayout());
+        inputPanel.setBorder(Utilities.addPadding(12, 16, 12, 16));
+        inputPanel.setBackground(Utilities.BG_CHATPANEL_COLOR);
 
         JPanel inputBox = new JPanel(new BorderLayout(8, 0));
         inputBox.setBackground(Utilities.BG_INPUT_COLOR);
         inputBox.setBorder(Utilities.createInputBorder(4, 10, 4, 6));
 
-        inputField = new JTextArea(2, 20);
+        inputField = new JTextArea(1, 20);
         inputField.setBackground(Utilities.BG_INPUT_COLOR);
-        inputField.setForeground(Utilities.TEXT_COLOR);
-        inputField.setCaretColor(Utilities.TEXT_COLOR);
+        inputField.setForeground(Utilities.TEXT_INPUT_COLOR);
+        inputField.setCaretColor(Utilities.TEXT_INPUT_COLOR);
         inputField.setFont(Utilities.createFont(Font.PLAIN, 14));
         inputField.setLineWrap(true);
         inputField.setWrapStyleWord(true);
@@ -134,13 +134,30 @@ public class ClientGUI extends JFrame implements MessageListener {
             }
         });
 
-        JScrollPane inputScrollPane = new JScrollPane(inputField);
+        inputScrollPane = new JScrollPane(inputField);
         inputScrollPane.setBorder(null);
         inputScrollPane.setBackground(Utilities.BG_INPUT_COLOR);
         inputScrollPane.getViewport().setBackground(Utilities.BG_INPUT_COLOR);
         inputScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         inputScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        inputScrollPane.setPreferredSize(new Dimension(0, 56));
+
+        inputField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                SwingUtilities.invokeLater(ClientGUI.this::updateInputHeight);
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                SwingUtilities.invokeLater(ClientGUI.this::updateInputHeight);
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                SwingUtilities.invokeLater(ClientGUI.this::updateInputHeight);
+            }
+        });
+        updateInputHeight();
 
         JButton sendButton = Utilities.createCircleSendButton();
         sendButton.addActionListener(e -> sendCurrentMessage());
@@ -206,18 +223,88 @@ public class ClientGUI extends JFrame implements MessageListener {
         headerPanel.add(timeLabel, BorderLayout.EAST);
 
         JTextArea messageArea = Utilities.createWrappingMessageArea(message.getMessage());
-        int maxBubbleWidth = 420;
-        messageArea.setSize(new Dimension(maxBubbleWidth, Short.MAX_VALUE));
-        Dimension textPref = messageArea.getPreferredSize();
-        messageArea.setPreferredSize(new Dimension(Math.min(textPref.width, maxBubbleWidth), textPref.height));
 
         bubble.add(headerPanel, BorderLayout.NORTH);
         bubble.add(messageArea, BorderLayout.CENTER);
 
         wrapper.add(bubble, isSelf ? BorderLayout.EAST : BorderLayout.WEST);
-        // Prevent BoxLayout from stretching message cards vertically or overlapping
-        wrapper.setMaximumSize(new Dimension(Integer.MAX_VALUE, wrapper.getPreferredSize().height));
+        wrapper.putClientProperty("messageArea", messageArea);
+        layoutMessageBubble(wrapper, messageArea, getMaxBubbleWidth());
         return wrapper;
+    }
+
+    private int getHorizontalChatPadding() {
+        int extraMargin = getWidth() > 800 ? Math.min(120, (getWidth() - 800) / 4) : 0;
+        return 16 + extraMargin;
+    }
+
+    private int getMaxBubbleWidth() {
+        int viewportWidth = messagePanelScrollPane != null
+                ? messagePanelScrollPane.getViewport().getWidth()
+                : 0;
+        if (viewportWidth <= 0) {
+            viewportWidth = Math.max(400, getWidth() - connectedUsersPanel.getPreferredSize().width);
+        }
+        int horizontalPadding = getHorizontalChatPadding() * 2;
+        return Math.max(180, (int) ((viewportWidth - horizontalPadding - 32) * 0.72));
+    }
+
+    private void layoutMessageBubble(JPanel wrapper, JTextArea messageArea, int maxBubbleWidth) {
+        messageArea.setPreferredSize(null);
+        messageArea.setSize(new Dimension(maxBubbleWidth, Short.MAX_VALUE));
+        Dimension textPref = messageArea.getPreferredSize();
+        messageArea.setPreferredSize(new Dimension(Math.min(textPref.width, maxBubbleWidth), textPref.height));
+        wrapper.setMaximumSize(new Dimension(Integer.MAX_VALUE, wrapper.getPreferredSize().height));
+    }
+
+    private void updateResponsiveLayout() {
+        int sidebarWidth = Math.max(150, Math.min(240, (int) (getWidth() * 0.22)));
+        if (connectedUsersPanel.getPreferredSize().width != sidebarWidth) {
+            connectedUsersPanel.setPreferredSize(new Dimension(sidebarWidth, getHeight()));
+            connectedUsersPanel.revalidate();
+        }
+
+        int horizontalPadding = getHorizontalChatPadding();
+        messagePanel.setBorder(Utilities.addPadding(12, horizontalPadding, 12, horizontalPadding));
+        if (inputPanel != null) {
+            inputPanel.setBorder(Utilities.addPadding(12, horizontalPadding, 12, horizontalPadding));
+            inputPanel.revalidate();
+        }
+
+        int maxBubbleWidth = getMaxBubbleWidth();
+        for (Component comp : messagePanel.getComponents()) {
+            if (comp instanceof JPanel wrapper) {
+                Object prop = wrapper.getClientProperty("messageArea");
+                if (prop instanceof JTextArea messageArea) {
+                    layoutMessageBubble(wrapper, messageArea, maxBubbleWidth);
+                }
+            }
+        }
+        messagePanel.revalidate();
+        messagePanel.repaint();
+        updateInputHeight();
+    }
+
+    private void updateInputHeight() {
+        if (inputField == null || inputScrollPane == null) {
+            return;
+        }
+        int lineHeight = inputField.getFontMetrics(inputField.getFont()).getHeight();
+        Insets insets = inputField.getInsets();
+        int padding = insets.top + insets.bottom;
+        int minHeight = lineHeight + padding;
+        int maxHeight = (lineHeight * 3) + padding;
+
+        int preferredHeight = inputField.getPreferredSize().height;
+        int targetHeight = Math.max(minHeight, Math.min(maxHeight, preferredHeight));
+
+        if (inputScrollPane.getPreferredSize().height != targetHeight) {
+            inputScrollPane.setPreferredSize(new Dimension(0, targetHeight));
+            inputScrollPane.revalidate();
+            if (inputScrollPane.getParent() != null) {
+                inputScrollPane.getParent().revalidate();
+            }
+        }
     }
 
     @Override
@@ -250,10 +337,13 @@ public class ClientGUI extends JFrame implements MessageListener {
                 boolean isSelf = username != null && username.equals(user);
 
                 JPanel userRow = new JPanel(new BorderLayout(8, 0));
-                userRow.setOpaque(false);
-                userRow.setBorder(Utilities.addPadding(4, 0, 4, 0));
+                userRow.setOpaque(isSelf);
+                if (isSelf) {
+                    userRow.setBackground(Utilities.BG_MESSAGE_SELF_COLOR);
+                }
+                userRow.setBorder(Utilities.addPadding(6, 8, 6, 8));
                 userRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-                userRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+                userRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
 
                 JPanel leftGroup = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
                 leftGroup.setOpaque(false);
@@ -269,11 +359,6 @@ public class ClientGUI extends JFrame implements MessageListener {
                 leftGroup.add(statusDot);
                 leftGroup.add(usernameLabel);
                 userRow.add(leftGroup, BorderLayout.WEST);
-
-                if (isSelf) {
-                    JLabel youBadge = Utilities.createBadge("YOU", Utilities.ACCENT_COLOR, Utilities.TEXT_COLOR);
-                    userRow.add(youBadge, BorderLayout.EAST);
-                }
 
                 userListPanel.add(userRow);
             }

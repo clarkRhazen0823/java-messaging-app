@@ -22,10 +22,13 @@ public class App {
         System.out.print("Enter Username (Max: 16 Characters): ");
         String username = scanner.nextLine().trim();
 
+
         if (username.isEmpty() || username.length() > 16) {
             System.err.println("Invalid Username");
             return;
         }
+
+        System.out.println("Opening GUI...");
 
         SwingUtilities.invokeLater(() -> {
             ClientGUI clientGUI;

@@ -13,9 +13,9 @@ import java.time.format.DateTimeFormatter;
 
 public class Utilities {
     public static final Color TRANSPARENT_COLOR = new Color(0, 0, 0, 0);
-    public static final Color BG_CHATPANEL_COLOR = Color.decode("#282C34");
-    public static final Color BG_SIDEPANEL_COLOR = Color.decode("#202329");
-    public static final Color BG_INPUT_COLOR = Color.decode("#1B1E24");
+    public static final Color BG_CHATPANEL_COLOR = Color.decode("#202329");
+    public static final Color BG_SIDEPANEL_COLOR = Color.decode("#282C34");
+    public static final Color BG_INPUT_COLOR = Color.decode("#282C34");
     public static final Color BG_MESSAGE_SELF_COLOR = Color.decode("#323846");
     public static final Color BG_MESSAGE_OTHER_COLOR = Color.decode("#21252B");
     public static final Color ACCENT_COLOR = Color.decode("#4C8BF5");
@@ -24,6 +24,7 @@ public class Utilities {
     public static final Color ONLINE_DOT_COLOR = Color.decode("#3BA55D");
 
     public static final Color TEXT_MESSAGE_COLOR = Color.decode("#FFFFFF");
+    public static final Color TEXT_INPUT_COLOR = Color.decode("#FFFFFF");
     public static final Color TEXT_USER_COLOR = Color.decode("#909090");
     public static final Color TEXT_MUTED_COLOR = Color.decode("#7A8291");
     public static final Color TEXT_COLOR = Color.decode("#FFFFFF");
@@ -89,7 +90,10 @@ public class Utilities {
                 setFocusPainted(false);
                 setOpaque(false);
                 setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                setPreferredSize(new Dimension(34, 34));
+                Dimension buttonSize = new Dimension(26, 26);
+                setPreferredSize(buttonSize);
+                setMinimumSize(buttonSize);
+                setMaximumSize(buttonSize);
                 setToolTipText("Send message");
                 addMouseListener(new MouseAdapter() {
                     @Override
@@ -117,13 +121,13 @@ public class Utilities {
 
                 // Draw crisp arrow-up icon
                 g2.setColor(TEXT_COLOR);
-                g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 int cx = size / 2;
                 int cy = size / 2;
-                int arrowHalf = 5;
-                g2.drawLine(cx, cy - 6, cx, cy + 6);
-                g2.drawLine(cx, cy - 6, cx - arrowHalf, cy - 1);
-                g2.drawLine(cx, cy - 6, cx + arrowHalf, cy - 1);
+                int arrowHalf = 4;
+                g2.drawLine(cx, cy - 4, cx, cy + 4);
+                g2.drawLine(cx, cy - 4, cx - arrowHalf, cy);
+                g2.drawLine(cx, cy - 4, cx + arrowHalf, cy);
 
                 g2.dispose();
             }
