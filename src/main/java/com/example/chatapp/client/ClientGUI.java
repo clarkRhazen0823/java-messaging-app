@@ -1,7 +1,6 @@
 package com.example.chatapp.client;
 
 import com.example.chatapp.Message;
-import jdk.jshell.execution.Util;
 
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
@@ -40,7 +39,7 @@ public class ClientGUI extends JFrame implements MessageListener{
             }
         });
 
-        getContentPane().setBackground(Utilities.PRIMARY_COLOR);
+        getContentPane().setBackground(Utilities.BG_CHATBOX_COLOR);
         addGuiComponents();
         myStompClient = new MyStompClient(this, username);
     }
@@ -54,7 +53,7 @@ public class ClientGUI extends JFrame implements MessageListener{
         connectedUsersPanel = new JPanel();
         connectedUsersPanel.setBorder(Utilities.addPadding(10,10,10,10));
         connectedUsersPanel.setLayout(new BoxLayout(connectedUsersPanel, BoxLayout.Y_AXIS));
-        connectedUsersPanel.setBackground(Utilities.SECONDARY_COLOR);
+        connectedUsersPanel.setBackground(Utilities.BG_SIDEPANEL_COLOR);
         connectedUsersPanel.setPreferredSize(new Dimension(200, getHeight()));
 
         JLabel connectedUsersLabel = new JLabel("Connected Users");
@@ -88,7 +87,7 @@ public class ClientGUI extends JFrame implements MessageListener{
 
 
         JPanel inputPanel = new JPanel();
-        inputPanel.setBorder(Utilities.addPadding(10,10,10,10));
+        inputPanel.setBorder(Utilities.addPadding(10,20,10,20));
         inputPanel.setLayout(new BorderLayout());
         inputPanel.setBackground(Utilities.TRANSPARENT_COLOR);
 
@@ -108,7 +107,7 @@ public class ClientGUI extends JFrame implements MessageListener{
                 }
             }
         });
-        inputField.setBackground(Utilities.SECONDARY_COLOR);
+        inputField.setBackground(Utilities.BG_SIDEPANEL_COLOR);
         inputField.setForeground(Utilities.TEXT_COLOR);
         inputField.setBorder(Utilities.addPadding(0,10,0,10));
         inputField.setFont(new Font("Inter", Font.PLAIN,14));
@@ -126,13 +125,13 @@ public class ClientGUI extends JFrame implements MessageListener{
         chatMessage.setBorder(Utilities.addPadding(20,20,10,20));
 
         JLabel usernameLabel = new JLabel(message.getUser());
-        usernameLabel.setFont(new Font("Inter", Font.BOLD, 14));
-        usernameLabel.setForeground(Utilities.TEXT_COLOR);
+        usernameLabel.setFont(new Font("Inter", Font.BOLD, 12));
+        usernameLabel.setForeground(Utilities.TEXT_USER_COLOR);
         chatMessage.add(usernameLabel);
 
         JLabel messageLabel = new JLabel(message.getMessage());
-        messageLabel.setFont(new Font("Inter", Font.PLAIN, 18));
-        messageLabel.setForeground(Utilities.TEXT_COLOR);
+        messageLabel.setFont(new Font("Inter", Font.PLAIN, 16));
+        messageLabel.setForeground(Utilities.TEXT_MESSAGE_COLOR);
         chatMessage.add(messageLabel);
 
         return chatMessage;
